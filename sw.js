@@ -1,13 +1,13 @@
-const CACHE_NAME = 'dzongkha-dict-v3.6.6-ai-local-2';
+const CACHE_NAME = 'dzongkha-dict-v3.6.6-search-fast-1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
-  './modern.css?v=3.6.6-ios-glass-1',
+  './modern.css?v=3.6.6-search-fast-1',
   './quick-lookup.css?v=2.5',
   './pwa-quick-lookup.css?v=2.4',
   './desktop-updater.css?v=1.2',
-  './script.js?v=1.25',
+  './script.js?v=1.26-search-fast',
   './quick-lookup.js?v=2.7',
   './pwa-quick-lookup.js?v=2.4',
   './desktop-updater.js?v=1.4',

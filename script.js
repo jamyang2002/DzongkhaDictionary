@@ -355,6 +355,7 @@ let countryCodeIndex = null;
 const englishDefinitionShards = new Map();
 const englishDefinitionShardPromises = new Map();
 let activeDictionarySearchRequest = 0;
+let englishDefinitionPrefetchTimer = 0;
 let dictionaryInitializationPromise = null;
 
 function inferDirectionFromFileName(fileName) {
@@ -2482,7 +2483,7 @@ async function searchWord() {
     const searchRequestId = ++activeDictionarySearchRequest;
     if (!hasDz) {
         const shardName = getEnglishDefinitionShardName(query);
-        if (!englishDefinitionShards.has(shardName)) renderMessage('Looking up English definitions…');
+        if (!englishDefinitionShards.has(shardName)) renderLoadingMessage('Looking up English definitions…');
         await ensureEnglishDefinitionsForQuery(query);
         if (searchRequestId !== activeDictionarySearchRequest || inputElement.value.trim() !== query) return;
     }
@@ -2494,6 +2495,12 @@ async function searchWord() {
 
     renderMessage(`No entry found for "${query}". Try a different spelling or check the source data.`, true);
     scrollToResults();
+}
+
+function renderLoadingMessage(message) {
+    activeEntryImageRequest += 1;
+    resultElement.classList.remove('has-results', 'has-selected-result');
+    resultElement.innerHTML = `<div class="dictionary-loading" role="status" aria-live="polite"><span class="dictionary-loading-orbit" aria-hidden="true"><img src="assets/app-logo.png" alt=""></span><span>${escapeHtml(message)}</span></div>`;
 }
 
 /**
@@ -2529,6 +2536,16 @@ function updateSuggestions() {
 
     // Toggle input/search button font dynamically when the user types Dzongkha
     const hasDz = /[\u0F00-\u0FFF]/.test(query);
+    if (englishDefinitionPrefetchTimer) clearTimeout(englishDefinitionPrefetchTimer);
+    if (!hasDz) {
+        const shardName = getEnglishDefinitionShardName(query);
+        if (!englishDefinitionShards.has(shardName)) {
+            englishDefinitionPrefetchTimer = window.setTimeout(() => {
+                englishDefinitionPrefetchTimer = 0;
+                loadEnglishDefinitionShard(shardName).catch(() => {});
+            }, 140);
+        }
+    }
     if (inputElement.classList.contains('dzongkha-word') !== hasDz) {
         inputElement.classList.toggle('dzongkha-word', hasDz);
         inputElement.classList.toggle('english-word', !hasDz);
