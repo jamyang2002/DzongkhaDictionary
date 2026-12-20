@@ -2481,6 +2481,7 @@ async function searchWord() {
     const searchRequestId = ++activeDictionarySearchRequest;
     const loadingStartedAt = performance.now();
     renderLoadingMessage('Searching dictionary…');
+    scrollToResults();
     await new Promise((resolve) => window.requestAnimationFrame(resolve));
     if (searchRequestId !== activeDictionarySearchRequest || inputElement.value.trim() !== query) return;
 
