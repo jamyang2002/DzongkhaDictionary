@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dzongkha-dict-v3.6.6-search-fast-1';
+const CACHE_NAME = 'dzongkha-dict-v3.6.6-search-loading-1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS_TO_CACHE = [
   './quick-lookup.css?v=2.5',
   './pwa-quick-lookup.css?v=2.4',
   './desktop-updater.css?v=1.2',
-  './script.js?v=1.26-search-fast',
+  './script.js?v=1.27-search-loading',
   './quick-lookup.js?v=2.7',
   './pwa-quick-lookup.js?v=2.4',
   './desktop-updater.js?v=1.4',

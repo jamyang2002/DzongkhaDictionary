@@ -2476,20 +2476,27 @@ async function searchWord() {
         scrollToResults();
         return;
     }
-    addSearchHistory(query, 'all');
-
     const hasDz = /[\u0F00-\u0FFF]/.test(query);
     const normalizedQuery = hasDz ? normalizeDzongkha(query) : normalizeEnglish(query);
     const searchRequestId = ++activeDictionarySearchRequest;
+    const loadingStartedAt = performance.now();
+    renderLoadingMessage('Searching dictionary…');
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    if (searchRequestId !== activeDictionarySearchRequest || inputElement.value.trim() !== query) return;
+
+    addSearchHistory(query, 'all');
     if (!hasDz) {
-        const shardName = getEnglishDefinitionShardName(query);
-        if (!englishDefinitionShards.has(shardName)) renderLoadingMessage('Looking up English definitions…');
         await ensureEnglishDefinitionsForQuery(query);
         if (searchRequestId !== activeDictionarySearchRequest || inputElement.value.trim() !== query) return;
     }
     const groups = getSearchGroups(query, normalizedQuery);
-
     const searchGroups = getOrderedSearchGroups(groups, hasDz);
+
+    const remainingLoadingTime = 120 - (performance.now() - loadingStartedAt);
+    if (remainingLoadingTime > 0) {
+        await new Promise((resolve) => window.setTimeout(resolve, remainingLoadingTime));
+    }
+    if (searchRequestId !== activeDictionarySearchRequest || inputElement.value.trim() !== query) return;
 
     if (renderSearchCards(query, searchGroups, hasDz ? 'all-dz' : 'en-dz')) return;
 
